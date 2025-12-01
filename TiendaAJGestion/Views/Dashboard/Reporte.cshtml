@@ -1,0 +1,57 @@
+﻿@model List<TiendaAJGestion.Models.Venta>
+@{
+    ViewData["Title"] = $"Reporte {ViewBag.Periodo}";
+}
+
+<h2>@ViewData["Title"]</h2>
+<p>Mostrando ventas desde @ViewBag.FechaInicio.ToString("dd/MM/yyyy") hasta @ViewBag.FechaFin.ToString("dd/MM/yyyy")</p>
+
+<div class="card shadow-sm mb-3">
+    <div class="card-body text-center">
+        <h5 class="card-title">Total de Ventas del Periodo</h5>
+        <p class="card-text fs-3 fw-bold text-success">S/. @ViewBag.TotalVentasPeriodo.ToString("0.00")</p>
+    </div>
+</div>
+
+<div class="mb-3">
+    <a asp-action="ExportarReporteExcel" asp-route-periodo="@ViewBag.Periodo.ToLower()" class="btn btn-success">
+        <i class="fas fa-file-excel"></i> Exportar a Excel
+    </a>
+</div>
+
+<table class="table table-striped table-hover table-sm align-middle">
+    <thead class="table-dark">
+        <tr>
+            <th>Fecha</th>
+            <th>Cliente</th>
+            <th>Productos (Cantidad)</th>
+            <th>Total Venta</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var venta in Model)
+        {
+            <tr>
+                <td>@venta.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+                <td>@venta.Cliente?.Nombre</td>
+                <td>
+                    @foreach (var detalle in venta.Detalles)
+                    {
+                        <span>@detalle.Producto.Nombre (x @detalle.Cantidad)</span>
+
+                        <br />
+                    }
+                </td>
+                <td>S/. @venta.Total.ToString("0.00")</td>
+                <td>
+                    <a asp-controller="Venta" asp-action="Boleta" asp-route-id="@venta.Id" class="btn btn-info btn-sm">
+                        Ver Boleta
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<a asp-action="Index" class="btn btn-secondary">Volver al Dashboard</a>

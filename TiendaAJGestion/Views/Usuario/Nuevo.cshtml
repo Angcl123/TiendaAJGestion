@@ -1,0 +1,64 @@
+﻿@model TiendaAJGestion.ViewModel.LoginVM
+@{
+    ViewData["Title"] = "Registrar Usuario";
+    var roles = ViewBag.Roles as List<TiendaAJGestion.Models.Rol>;
+}
+
+<h2>Nuevo Usuario</h2>
+
+<div class="card shadow-sm">
+    <div class="card-header">
+        <h5 class="mb-0">Datos del Usuario</h5>
+    </div>
+    <div class="card-body">
+
+        @if (ViewData["Mensaje"] != null)
+        {
+            <div class="alert alert-danger" role="alert">
+                @ViewData["Mensaje"];
+            </div>
+        }
+
+        <form asp-controller="Usuario" asp-action="Nuevo" method="post">
+
+            <div class="row">
+                <div class="col-12 mb-3">
+                    <label>Nombre del Usuario</label>
+                    <input class="form-control" type="text" required asp-for="Nombre" />
+                    <span asp-validation-for="Nombre" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label>Correo del Usuario</label>
+                    <input class="form-control" type="text" required asp-for="Correo" />
+                    <span asp-validation-for="Correo" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label>Contraseña del Usuario</label>
+                    <input class="form-control" type="password" required asp-for="Contraseña" />
+                    <span asp-validation-for="Contraseña" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="RolID" class="form-label">Rol</label>
+                    <select asp-for="RolID" class="form-select">
+                        <option value="">Seleccione un rol</option>
+                        @foreach (var rol in roles)
+                        {
+                            <option value="@rol.Id">@rol.Nombre</option>
+                        }
+                    </select>
+                    <span asp-validation-for="RolID" class="text-danger"></span>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-success">Guardar</button>
+            <a asp-controller="Usuario" asp-action="Index" class="btn btn-secondary">Volver</a>
+
+        </form>
+    </div>
+</div>

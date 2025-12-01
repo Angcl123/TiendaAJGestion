@@ -1,0 +1,50 @@
+﻿@model TiendaAJGestion.Models.Cliente;
+@{
+    ViewData["Title"] = "Editar Cliente";
+}
+
+<h2>Editar Cliente</h2>
+
+<div class="card shadow-sm">
+    <div class="card-header">
+        <h5 class="mb-0">Datos del Cliente</h5>
+    </div>
+    <div class="card-body">
+        <form asp-controller="Cliente" asp-action="Editar" method="post">
+
+            <input type="hidden" asp-for="Id" />
+
+            <div class="row">
+                <div class="col-12 mb-3">
+                    <label>Nombre del Cliente</label>
+                    <input class="form-control" type="text" required asp-for="Nombre" />
+                    <span asp-validation-for="Nombre" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="DNI" class="form-label">DNI del cliente</label>
+                    <input class="form-control" asp-for="DNI" type="number" />
+                    <span asp-validation-for="DNI" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Telefono" class="form-label">Teléfono del Cliente</label>
+                    <input class="form-control" asp-for="Telefono" type="number" />
+                    <span asp-validation-for="Telefono" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-12 mb-3">
+                    <label>Dirección del Cliente</label>
+                    <input class="form-control" type="text" required asp-for="Direccion" />
+                    <span asp-validation-for="Direccion" class="text-danger"></span>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-success">Guardar Cambios</button>
+            <a asp-controller="Cliente" asp-action="Lista" class="btn btn-secondary">Cancelar</a>
+        </form>
+    </div>
+</div>

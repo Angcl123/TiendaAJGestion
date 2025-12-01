@@ -1,0 +1,117 @@
+﻿@model List<TiendaAJGestion.Models.Venta>
+@{
+    ViewData["Title"] = "Historial de Ventas";
+}
+
+<h2>Historial de Ventas</h2>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <h5 class="card-title">Filtros</h5>
+        <form asp-action="Lista" method="get" class="row g-3">
+            <div class="col-md-3">
+                <label for="fechaInicio" class="form-label">Desde</label>
+                <input type="date" id="fechaInicio" name="fechaInicio" class="form-control"
+                       value="@Context.Request.Query["fechaInicio"]" />
+            </div>
+            <div class="col-md-3">
+                <label for="fechaFin" class="form-label">Hasta</label>
+                <input type="date" id="fechaFin" name="fechaFin" class="form-control"
+                       value="@Context.Request.Query["fechaFin"]" />
+            </div>
+            <div class="col-md-3">
+                <label for="cliente" class="form-label">Cliente</label>
+                <input type="text" id="cliente" name="cliente" class="form-control"
+                       placeholder="Nombre cliente" value="@Context.Request.Query["cliente"]" list="clientes-lista" />
+                <datalist id="clientes-lista">
+                    @foreach (var nombreCliente in ViewBag.TodosLosClientes)
+                    {
+                        <option value="@nombreCliente"></option>
+                    }
+                </datalist>
+            </div>
+            <div class="col-md-3">
+                <label for="producto" class="form-label">Producto</label>
+                <input type="text" id="producto" name="producto" class="form-control"
+                       placeholder="Nombre producto" value="@Context.Request.Query["producto"]" list="productos-lista" />
+                <datalist id="productos-lista">
+                    @foreach (var nombreProducto in ViewBag.TodosLosProductos)
+                    {
+                        <option value="@nombreProducto"></option>
+                    }
+                </datalist>
+            </div>
+            <div class="col-12 mt-3">
+                <button type="submit" class="btn btn-primary">Filtrar</button>
+                <a asp-action="Lista" class="btn btn-secondary">Limpiar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="mb-3">
+    <a asp-action="ExportarPdf" asp-route-fechaInicio="@Context.Request.Query["fechaInicio"]"
+       asp-route-fechaFin="@Context.Request.Query["fechaFin"]"
+       asp-route-cliente="@Context.Request.Query["cliente"]"
+       asp-route-producto="@Context.Request.Query["producto"]" class="btn btn-danger">Exportar PDF</a>
+
+    <a asp-action="ExportarExcel" asp-route-fechaInicio="@Context.Request.Query["fechaInicio"]"
+       asp-route-fechaFin="@Context.Request.Query["fechaFin"]"
+       asp-route-cliente="@Context.Request.Query["cliente"]"
+       asp-route-producto="@Context.Request.Query["producto"]" class="btn btn-success">Exportar Excel</a>
+</div>
+
+<table class="table table-striped table-hover table-sm align-middle">
+    <thead class="table-dark">
+        <tr>
+            <th>Fecha</th>
+            <th>Cliente</th>
+            <th>Usuario</th>
+            <th>Productos</th>
+            <th>Cantidades</th>
+            <th>Precio Unit.</th>
+            <th>Total Venta</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var venta in Model)
+        {
+            <tr>
+                <td>@venta.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+                <td>@venta.Cliente?.Nombre</td>
+                <td>@venta.Usuario?.Nombre</td>
+                <td>
+                    @foreach (var d in venta.Detalles)
+                    {
+                        <span>@d.Producto?.Nombre</span>
+
+                        <br />
+                    }
+                </td>
+                <td>
+                    @foreach (var d in venta.Detalles)
+                    {
+                        <span>@d.Cantidad</span>
+
+                        <br />
+                    }
+                </td>
+                <td>
+                    @foreach (var d in venta.Detalles)
+                    {
+                        <span>S/.@d.Producto?.Precio.ToString("0.00")</span>
+
+                        <br />
+                    }
+                </td>
+                <td><strong>S/.@venta.Total.ToString("0.00")</strong></td>
+                <td>
+                    <a asp-controller="Venta" asp-action="Boleta" asp-route-id="@venta.Id" class="btn btn-info btn-sm">
+                        Ver Boleta
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,218 @@
+﻿@model TiendaAJGestion.Models.Venta
+@{
+    ViewData["Title"] = "Registrar Venta";
+    var productos = ViewBag.Productos as List<TiendaAJGestion.Models.Producto>;
+    var clientes = ViewBag.Clientes as List<TiendaAJGestion.Models.Cliente>;
+}
+
+<h2 class="mb-4">Registrar Venta</h2>
+
+<div class="card shadow-sm">
+    <div class="card-header">
+        <h5 class="mb-0">Nueva Venta</h5>
+    </div>
+    <div class="card-body">
+        <form asp-action="RegistroVenta" method="post">
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-danger">
+                    @Html.ValidationSummary(false, "", new { @class = "text-danger" })
+                </div>
+            }
+
+           <div class="row mb-4">
+                <div class="col-md-8">
+                    <label for="cliente-select" class="form-label">Cliente</label>
+                    
+                    <div class="row g-2"> <div class="col-9"> <select id="cliente-select" name="clienteId" class="form-control" required>
+                                <option value="">-- Selecciona un cliente --</option>
+                                @foreach (var cliente in clientes)
+                                {
+                                    <option value="@cliente.Id">@cliente.Nombre (@cliente.DNI)</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-3"> <button class="btn btn-outline-success w-100" type="button" id="btn-abrir-modal-cliente" data-bs-toggle="modal" data-bs-target="#modalNuevoCliente">
+                                Nuevo cliente
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <hr />
+            <h5>Detalle de productos</h5>
+
+            <div id="productos-container">
+                <div class="row mb-3 producto-row">
+                    <div class="col-md-5">
+                        <label class="form-label">Producto</label>
+                        <select name="productoIds[0]" class="form-select producto-select" required>
+                            <option value="">-- Selecciona un producto --</option>
+                            @foreach (var producto in productos)
+                            {
+                                <option value="@producto.Id">@producto.Nombre (Stock: @producto.Stock, S/.@producto.Precio)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Cantidad</label>
+                        <input type="number" name="cantidades[0]" class="form-control" min="1" required />
+                    </div>
+                    <div class="col-md-2 align-self-end">
+                        </div>
+                </div>
+            </div>
+
+            <button type="button" id="agregar-producto" class="btn btn-outline-primary mb-4">Añadir Producto</button>
+            <hr />
+
+            <div class="row">
+                <div class="col-md-12">
+                    <button type="submit" class="btn btn-success" onclick="return confirm('¿Está seguro de que desea registrar esta venta?');">Registrar Venta</button>
+                    <a asp-action="Lista" class="btn btn-secondary">Cancelar</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal fade" id="modalNuevoCliente" tabindex="-1" aria-labelledby="modalNuevoClienteLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalNuevoClienteLabel">Registrar Nuevo Cliente</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="form-nuevo-cliente">
+                    <div id="modal-error-placeholder" class="alert alert-danger" style="display: none;"></div>
+
+                    <div class="row">
+                        <div class="col-12 mb-3">
+                            <label class="form-label">Nombre del Cliente</label>
+                            <input id="modal-cliente-nombre" type="text" class="form-control" required />
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">DNI</label>
+                            <input id="modal-cliente-dni" type="number" class="form-control" required />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Teléfono</label>
+                            <input id="modal-cliente-telefono" type="number" class="form-control" required />
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12 mb-3">
+                            <label class="form-label">Dirección</label>
+                            <input id="modal-cliente-direccion" type="text" class="form-control" required />
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-success" form="form-nuevo-cliente" id="btn-guardar-cliente">Guardar Cliente</button>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    
+    <script>
+        $(document).ready(function () {
+            
+            $('#cliente-select').select2({
+                placeholder: "-- Selecciona un cliente --",
+                allowClear: true
+            });
+
+            $('.producto-select').select2();
+
+            let productIndex = 1; 
+
+            $('#agregar-producto').on('click', function () {
+                var nuevaFila = `
+                        <div class="row mb-3 producto-row">
+                            <div class="col-md-5">
+                                <select name="productoIds[${productIndex}]" class="form-select producto-select" required>
+                                    <option value="">-- Selecciona un producto --</option>
+                                    @foreach (var producto in productos)
+                                    {
+                                        <option value="@producto.Id">@producto.Nombre (Stock: @producto.Stock, S/.@producto.Precio)</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <input type="number" name="cantidades[${productIndex}]" class="form-control" min="1" required />
+                            </div>
+                            <div class="col-md-2 align-self-end">
+                                <button type="button" class="btn btn-danger remover-producto">Quitar</button>
+                            </div>
+                        </div>`;
+
+                $('#productos-container').append(nuevaFila);
+                
+                $(`select[name="productoIds[${productIndex}]"]`).select2();
+
+                productIndex++;
+            });
+
+            $('#productos-container').on('click', '.remover-producto', function () {
+                $(this).closest('.producto-row').remove();
+            });
+
+
+            var modalForm = $('#form-nuevo-cliente');
+            var modalErrorPlaceholder = $('#modal-error-placeholder');
+            var modal = new bootstrap.Modal(document.getElementById('modalNuevoCliente'));
+
+            $('#btn-abrir-modal-cliente').on('click', function () {
+                modalForm[0].reset();
+                modalErrorPlaceholder.hide();
+            });
+
+            modalForm.on('submit', function (e) {
+                e.preventDefault(); 
+
+                // Recolectar datos del modal
+                var clienteData = {
+                    Nombre: $('#modal-cliente-nombre').val(),
+                    DNI: parseInt($('#modal-cliente-dni').val()),
+                    Telefono: $('#modal-cliente-telefono').val(),
+                    Direccion: $('#modal-cliente-direccion').val()
+                };
+
+                // Enviar datos al ClienteController
+                $.ajax({
+                    url: '@Url.Action("CrearAjax", "Cliente")', // Llama a la nueva acción
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(clienteData),
+                    success: function (response) {
+                        if (response.success) {
+
+                            // Crea la nueva opción para select2
+                            var newOption = new Option(response.text, response.id, true, true);
+
+                            // Añade al desplegable de clientes y seleccionarla
+                            $('#cliente-select').append(newOption).trigger('change');
+
+                            // Cierra el modal
+                            modal.hide();
+                            
+                        } else {
+                            // ERROR (ej. DNI duplicado):
+                            modalErrorPlaceholder.text(response.message).show();
+                        }
+                    },
+                    error: function () {
+                        // Error de servidor
+                        modalErrorPlaceholder.text('Error al guardar. Verifique los datos e intente de nuevo.').show();
+                    }
+                });
+            });
+        });
+    </script>
+}

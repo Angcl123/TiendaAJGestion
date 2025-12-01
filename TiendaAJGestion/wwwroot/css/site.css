@@ -1,0 +1,203 @@
+html {
+    font-size: 14px;
+}
+
+@media (min-width: 768px) {
+    html {
+        font-size: 16px;
+    }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+    position: relative;
+    min-height: 100%;
+}
+
+body {
+    margin-bottom: 0px;
+}
+
+
+.sidebar-nav {
+    position: fixed; /* Fija el menú a la izquierda */
+    top: 56px; /* Altura de la barra de navegación superior */
+    bottom: 0;
+    left: 0;
+    z-index: 100;
+    padding: 48px 0 0;
+    box-shadow: inset -1px 0 0 rgba(0, 0, 0, .1);
+    background-color: #f8f9fa; /* Color de fondo claro */
+}
+
+    .sidebar-nav .nav-link {
+        font-weight: 500;
+        color: #333; /* Color de texto oscuro */
+    }
+
+        /* Estilo para el enlace activo */
+        .sidebar-nav .nav-link.active {
+            color: #007bff; /* Color azul para el enlace activo */
+            background-color: #e9ecef; /* Fondo ligeramente más oscuro para activo */
+        }
+
+/* --- ESTILOS PARA MODO OSCURO --- */
+
+/* Cuando el HTML tiene el atributo data-bs-theme="dark" */
+[data-bs-theme="dark"] body {
+    /* Fondo principal oscuro */
+    background-color: #212529;
+    color: #dee2e6; /* Texto principal claro */
+}
+
+/* Estilos para el Menú Lateral en Modo Oscuro */
+[data-bs-theme="dark"] .sidebar-nav {
+    background-color: #343a40; /* Fondo del menú oscuro  */
+    box-shadow: inset -1px 0 0 rgba(255, 255, 255, .1); /* Borde claro */
+}
+
+    [data-bs-theme="dark"] .sidebar-nav .nav-link {
+        color: #adb5bd; /* Texto del menú (gris claro) */
+    }
+
+        [data-bs-theme="dark"] .sidebar-nav .nav-link:hover {
+            color: #f8f9fa; /* Texto del menú (blanco) al pasar el mouse */
+        }
+
+        [data-bs-theme="dark"] .sidebar-nav .nav-link.active {
+            color: #fff; /* Texto blanco para el activo */
+            background-color: #495057; /* Fondo más claro para el activo */
+        }
+
+.navbar-dark .form-check-label {
+    color: rgba(255, 255, 255, 0.75);
+}
+
+/* Tablas en modo oscuro  */
+[data-bs-theme="dark"] .table th,
+[data-bs-theme="dark"] .table td {
+    color: #dee2e6; /* Texto claro para todas las celdas */
+}
+
+/* Formularios en modo oscuro */
+[data-bs-theme="dark"] .form-control {
+    background-color: #495057;
+    color: #fff;
+}
+
+[data-bs-theme="dark"] .card {
+    background-color: #343a40; /* Mismo color del sidebar oscuro */
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+[data-bs-theme="dark"] .list-group-item {
+    background-color: #343a40;
+    border-color: rgba(255, 255, 255, 0.1);
+    color: #dee2e6; /* Asegura que el texto también sea claro */
+}
+
+[data-bs-theme="dark"] .card-header {
+    background-color: #212529; /* Un poco más oscuro que el cuerpo */
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+.sidebar-nav .position-sticky {
+    height: calc(100vh - 56px);
+}
+
+/* Estilo para el bloque de perfil */
+[data-bs-theme="dark"] .mt-auto.border-top {
+    border-top-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* --- ARREGLO PARA SELECT2 EN MODO OSCURO --- */
+
+[data-bs-theme="dark"] .select2-container--default .select2-selection--single {
+    background-color: #495057; /* Mismo color que los form-control oscuros */
+    border-color: #6c757d;
+}
+
+    [data-bs-theme="dark"] .select2-container--default .select2-selection--single .select2-selection__rendered {
+        color: #dee2e6; /* Texto claro */
+    }
+
+    [data-bs-theme="dark"] .select2-container--default .select2-selection--single .select2-selection__arrow b {
+        border-color: #dee2e6 transparent transparent transparent; /* Flecha clara */
+    }
+
+[data-bs-theme="dark"] .select2-dropdown {
+    background-color: #343a40; /* Fondo oscuro */
+    border-color: #6c757d;
+}
+
+[data-bs-theme="dark"] .select2-search--dropdown .select2-search__field {
+    background-color: #495057;
+    color: #dee2e6;
+    border-color: #6c757d;
+}
+
+[data-bs-theme="dark"] .select2-results__option {
+    color: #dee2e6; /* Texto de las opciones */
+}
+
+[data-bs-theme="dark"] .select2-container--default .select2-results__option--highlighted {
+    background-color: #0d6efd; /* Color de hover (azul Bootstrap) */
+    color: #fff;
+}
+
+/* --- Arreglo para <select> normales (form-select) en Modo Oscuro --- */
+
+[data-bs-theme="dark"] .form-select {
+    background-color: #495057;
+    color: #dee2e6; /* Texto claro */
+    border-color: #6c757d;
+
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23dee2e6' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+}
+
+/* --- ARREGLO PARA MODALES (POP-UPS) EN MODO OSCURO --- */
+
+[data-bs-theme="dark"] .modal-content {
+    background-color: #343a40; /* Fondo oscuro (igual al sidebar) */
+    color: #dee2e6;
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+[data-bs-theme="dark"] .modal-header {
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+[data-bs-theme="dark"] .modal-footer {
+    border-top-color: rgba(255, 255, 255, 0.1);
+}
+
+[data-bs-theme="dark"] .btn-close {
+    filter: invert(1) grayscale(100) brightness(200%);
+}
+
+/* --- ARREGLO PARA TABLE-DANGER EN MODO OSCURO --- */
+
+[data-bs-theme="dark"] .table .table-danger {
+    /* Redefinimos las variables que usa Bootstrap para esa fila */
+    --bs-table-bg: rgba(220, 53, 69, 0.25); /* Fondo rojo oscuro */
+    --bs-table-striped-bg: rgba(220, 53, 69, 0.3); /* Fondo para filas pares */
+    --bs-table-striped-color: #dee2e6;
+    --bs-table-active-bg: rgba(220, 53, 69, 0.4);
+    --bs-table-active-color: #dee2e6;
+    --bs-table-hover-bg: rgba(220, 53, 69, 0.4);
+    --bs-table-hover-color: #dee2e6;
+    color: #dee2e6 !important;
+    background-color: var(--bs-table-bg) !important;
+    border-color: #495057 !important;
+}
+
+    [data-bs-theme="dark"] .table .table-danger > td,
+    [data-bs-theme="dark"] .table .table-danger > th {
+        background-color: transparent !important; /* Dejar ver el fondo de la fila */
+        color: #dee2e6 !important;
+        border-color: #495057 !important;
+        box-shadow: none !important; /* Quita sombras extrañas de Bootstrap */
+    }

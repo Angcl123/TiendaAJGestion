@@ -1,0 +1,174 @@
+﻿@model TiendaAJGestion.Models.Venta
+@{
+    ViewData["Title"] = "Dashboard - Tienda AJ";
+    var ranking = ViewBag.RankingProductos as List<dynamic>;
+}
+
+<h2>Dashboard de Ventas</h2>
+
+<div class="row mt-3">
+    <div class="col-md-4">
+        <div class="card border-primary shadow-sm mb-3">
+            <div class="card-header bg-transparent border-bottom-0">
+                <h5 class="card-title text-primary mb-0">Ventas de Hoy</h5>
+            </div>
+            <div class="card-body pt-0">
+                <p class="card-text fs-4 fw-bold">S/. @ViewBag.TotalHoy.ToString("0.00")</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-success shadow-sm mb-3">
+            <div class="card-header bg-transparent border-bottom-0">
+                <h5 class="card-title text-success mb-0">Ventas del Mes</h5>
+            </div>
+            <div class="card-body pt-0">
+                <p class="card-text fs-4 fw-bold">S/. @ViewBag.TotalMes.ToString("0.00")</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h4 class="card-title">Generar Reportes Detallados</h4>
+        <a asp-controller="Dashboard" asp-action="Reporte" asp-route-periodo="diario" class="btn btn-primary">Reporte Diario</a>
+        <a asp-controller="Dashboard" asp-action="Reporte" asp-route-periodo="semanal" class="btn btn-info">Reporte Semanal</a>
+        <a asp-controller="Dashboard" asp-action="Reporte" asp-route-periodo="mensual" class="btn btn-warning">Reporte Mensual</a>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header">
+        <h4 class="mb-0">Ranking de Productos Más Vendidos</h4>
+    </div>
+    <div class="card-body">
+        <strong>Periodo:</strong>
+        <div class="btn-group mb-2" role="group">
+            <a asp-action="Index" asp-route-periodo="diario" asp-route-ordenarPor="@ViewBag.OrdenActual" class="btn @(ViewBag.PeriodoActual == "diario" ? "btn-primary" : "btn-outline-primary")">Diario</a>
+            <a asp-action="Index" asp-route-periodo="semanal" asp-route-ordenarPor="@ViewBag.OrdenActual" class="btn @(ViewBag.PeriodoActual == "semanal" ? "btn-info" : "btn-outline-info")">Semanal</a>
+            <a asp-action="Index" asp-route-periodo="mensual" asp-route-ordenarPor="@ViewBag.OrdenActual" class="btn @(ViewBag.PeriodoActual == "mensual" ? "btn-warning" : "btn-outline-warning")">Mensual</a>
+        </div>
+        <br />
+        <strong>Ordenar por:</strong>
+        <div class="btn-group mb-3" role="group">
+            <a asp-action="Index" asp-route-periodo="@ViewBag.PeriodoActual" asp-route-ordenarPor="cantidad" class="btn @(ViewBag.OrdenActual == "cantidad" ? "btn-dark" : "btn-outline-dark")">Cantidad</a>
+            <a asp-action="Index" asp-route-periodo="@ViewBag.PeriodoActual" asp-route-ordenarPor="monto" class="btn @(ViewBag.OrdenActual == "monto" ? "btn-dark" : "btn-outline-dark")">Monto (S/.)</a>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                @if (ranking != null && ranking.Any())
+                {
+                    <table class="table table-sm table-hover table-striped align-middle">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Producto</th>
+                                <th>Cantidad Vendida</th>
+                                <th>Monto Total (S/.)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in ranking)
+                            {
+                                <tr>
+                                    <td>@item.Nombre</td>
+                                    <td>@item.TotalCantidad</td>
+                                    <td>@item.TotalMonto.ToString("0.00")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <div class="alert alert-info">No hay datos de ventas para el periodo seleccionado.</div>
+                }
+            </div>
+            <div class="col-md-6">
+                <canvas id="rankingChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header">
+         <h4 class="mb-0">Ventas últimos 7 días</h4>
+    </div>
+    <div class="card-body">
+        <canvas id="ventasChart"></canvas>
+    </div>
+</div>
+
+
+@section Scripts {
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // --- FUNCIÓN PARA DETECTAR EL MODO OSCURO ---
+    function getChartThemeColor() {
+        const currentTheme = document.documentElement.getAttribute('data-bs-theme');
+        return (currentTheme === 'dark') ? '#dee2e6' : '#666'; // Texto claro en oscuro, gris en claro
+    }
+
+    // --- Configuración global de Chart.js para el color del texto ---
+    Chart.defaults.color = getChartThemeColor();
+    Chart.defaults.borderColor = getChartThemeColor() === '#dee2e6' ? '#444' : '#ddd';
+
+
+    // 1. GRÁFICO DE VENTAS POR DÍA
+    var ctxVentas = document.getElementById('ventasChart').getContext('2d');
+    var ventasChart = new Chart(ctxVentas, {
+        type: 'bar',
+        data: {
+            labels: @Html.Raw(Json.Serialize(ViewBag.Fechas)),
+            datasets: [{
+                label: 'Ventas (S/.)',
+                data: @Html.Raw(Json.Serialize(ViewBag.Valores)),
+                backgroundColor: 'rgba(54, 162, 235, 0.7)',
+            }]
+        }
+    });
+
+    // 2. GRÁFICO PARA EL RANKING DE PRODUCTOS
+    var ctxRanking = document.getElementById('rankingChart').getContext('2d');
+    var rankingChart = new Chart(ctxRanking, {
+        type: 'bar',
+        data: {
+            labels: @Html.Raw(Json.Serialize(ranking?.Select(r => r.Nombre) ?? new List<string>())),
+            datasets: [{
+                label: '@(ViewBag.OrdenActual == "cantidad" ? "Cantidad Vendida" : "Monto Total (S/.)")',
+                data: @Html.Raw(Json.Serialize(ranking?.Select(r => ViewBag.OrdenActual == "cantidad" ? r.TotalCantidad : r.TotalMonto) ?? new List<object>())),
+                backgroundColor: [
+                    'rgba(255, 99, 132, 0.7)',
+                    'rgba(54, 162, 235, 0.7)',
+                    'rgba(255, 206, 86, 0.7)',
+                    'rgba(75, 192, 192, 0.7)',
+                    'rgba(153, 102, 255, 0.7)'
+                ],
+            }]
+        },
+        options: {
+            indexAxis: 'y', // Hace el gráfico de barras horizontal
+        }
+    });
+
+    // --- CÓDIGO PARA ACTUALIZAR GRÁFICOS AL CAMBIAR DE TEMA ---
+    // (Escucha el clic en tu interruptor de modo oscuro)
+    const themeToggle = document.getElementById('theme-toggle');
+    if (themeToggle) {
+        themeToggle.addEventListener('change', function () {
+            const newColor = getChartThemeColor();
+            
+            // Actualizar colores globales
+            Chart.defaults.color = newColor;
+            Chart.defaults.borderColor = newColor === '#dee2e6' ? '#444' : '#ddd';
+
+            // Actualizar los gráficos existentes
+            ventasChart.update();
+            rankingChart.update();
+        });
+    }
+
+</script>
+}

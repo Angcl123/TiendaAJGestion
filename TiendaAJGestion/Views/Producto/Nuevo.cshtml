@@ -1,0 +1,65 @@
+﻿@model TiendaAJGestion.Models.Producto;
+@{
+    ViewData["Title"] = "Registrar Producto";
+    var proveedores = ViewBag.Proveedores as List<TiendaAJGestion.Models.Proveedor>;
+}
+
+<h2>Nuevo Producto</h2>
+
+<div class="card shadow-sm">
+    <div class="card-header">
+        <h5 class="mb-0">Datos del Producto</h5>
+    </div>
+    <div class="card-body">
+        <form asp-controller="Producto" asp-action="Nuevo" method="post">
+
+            <div class="row">
+                <div class="col-12 mb-3">
+                    <label>Nombre del Producto</label>
+                    <input class="form-control" type="text" required asp-for="Nombre" />
+                    <span asp-validation-for="Nombre" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Precio" class="form-label">Precio del Producto</label>
+                    <input class="form-control" asp-for="Precio" type="number" step="any" />
+                    <span asp-validation-for="Precio" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Stock" class="form-label">Stock</label>
+                    <input class="form-control" asp-for="Stock" type="number" />
+                    <span asp-validation-for="Stock" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-12 mb-3">
+                    <label asp-for="ProveedorId" class="form-label">Proveedor</label>
+                    <select id="proveedor-select" asp-for="ProveedorId" class="form-control"
+                            asp-items="@(new SelectList(proveedores, "Id", "Nombre"))">
+                        <option value="">- Selecciona el Proveedor -</option>
+                    </select>
+                    <span asp-validation-for="ProveedorId" class="text-danger"></span>
+                </div>
+            </div>
+
+            <button class="btn btn-success">Guardar</button>
+            <a asp-controller="Producto" asp-action="Lista" class="btn btn-secondary">Volver</a>
+        </form>
+    </div>
+</div>
+
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // Esto seguirá funcionando perfectamente dentro del card
+            $('#proveedor-select').select2({
+                placeholder: "- Selecciona el Proveedor -",
+                allowClear: true
+            });
+        });
+    </script>
+}
